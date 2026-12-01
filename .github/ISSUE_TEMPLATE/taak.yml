@@ -3,7 +3,7 @@ description: "Iets nieuws bouwen. Vul dit volledig in VOOR je begint te coderen.
 title: "[Taak] "
 labels: ["taak"]
 # Zet hier je eigen project-bord, dan komt elk issue er automatisch op:
-# projects: ["GEBRUIKERSNAAM/PROJECTNUMMER"]
+# projects: ["DelsemmeJolien/1"]
 body:
   - type: markdown
     attributes:
