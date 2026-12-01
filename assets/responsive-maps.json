@@ -1,0 +1,51 @@
+[
+  {
+    "name": "report-map-tablet",
+    "id": "64:2943",
+    "width": 294,
+    "height": 420,
+    "length": 24889
+  },
+  {
+    "name": "report-map-mobile",
+    "id": "64:3065",
+    "width": 350,
+    "height": 128,
+    "length": 8902
+  },
+  {
+    "name": "tracking-map-tablet",
+    "id": "64:3350",
+    "width": 394,
+    "height": 572,
+    "length": 54343
+  },
+  {
+    "name": "tracking-map-mobile",
+    "id": "64:3497",
+    "width": 350,
+    "height": 156,
+    "length": 19994
+  },
+  {
+    "name": "on-site-map",
+    "id": "64:3820",
+    "width": 704,
+    "height": 468,
+    "length": 50124
+  },
+  {
+    "name": "on-site-map-tablet",
+    "id": "64:4205",
+    "width": 394,
+    "height": 572,
+    "length": 50121
+  },
+  {
+    "name": "on-site-map-mobile",
+    "id": "64:4565",
+    "width": 350,
+    "height": 156,
+    "length": 15343
+  }
+]
