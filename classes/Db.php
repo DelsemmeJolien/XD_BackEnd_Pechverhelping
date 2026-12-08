@@ -9,7 +9,9 @@
             //conn via singleton patroon
             if(self::$conn === null){
                 self::$conn = new PDO(
-                    'mysql:host='. $config['db_host'] .';dbname='. $config['db_name'] , 
+                    'mysql:host='. $config['db_host'] .'
+                    ;port='. $config['db_port'] .'
+                    ;dbname='. $config['db_name'] , 
                     $config['db_user'], 
                     $config['db_pass']);
             } 
