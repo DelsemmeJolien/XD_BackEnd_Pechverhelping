@@ -1,2 +1,18 @@
-# databank-gegevens
-config.php
+# Geheimen / lokale instellingen
+.env
+.env.local
+
+# Composer (als jullie dat gebruiken)
+/vendor/
+
+# Systeembestanden
+.DS_Store
+Thumbs.db
+
+# Editor-instellingen
+.vscode/
+.idea/
+
+# Logs en tijdelijke bestanden
+*.log
+/tmp/
