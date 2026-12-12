@@ -86,27 +86,27 @@
         }
 
         //Setters
-        public function setId($id)
+        public function setId(int $id)
         {
             $this->id = $id;
         }
 
-        public function setMembershipId($membershipId)
+        public function setMembershipId(int $membershipId)
         {
             $this->membershipId = $membershipId;
         }
 
-        public function setCategoryId($categoryId)
+        public function setCategoryId(int $categoryId)
         {
             $this->categoryId = $categoryId;
         }
 
-        public function setStatusId($statusId)
+        public function setStatusId(int $statusId)
         {
             $this->statusId = $statusId;
         }
 
-        public function setUrgencyId($urgencyId)
+        public function setUrgencyId(int $urgencyId)
         {
             $this->urgencyId = $urgencyId;
         }
@@ -126,13 +126,13 @@
             $this->longitude = $longitude;
         }
 
-        public function setAddress($address)
+        public function setAddress(string $address)
         {
             $address = trim($address);
             $this->address = $address;
         }
 
-        public function setDescription($description)
+        public function setDescription(string $description)
         {
             $description = trim($description);
 
@@ -143,7 +143,7 @@
             $this->description = $description;
         }
 
-        public function setClosingNote($closingNote)
+        public function setClosingNote(string $closingNote)
         {
             $closingNote = trim($closingNote);
 
@@ -154,7 +154,7 @@
             $this->closingNote = $closingNote;
         }
 
-        public function setCreatedAt($createdAt)
+        public function setCreatedAt(string $createdAt)
         {
             $this->createdAt = $createdAt;
         }
@@ -163,8 +163,8 @@
 
         // klant:
         //   maakt oproep met create()
-        //   ziet oproepen met getByCustomer()
         //   kan oproep annuleren met cancel()  
+        //   ziet oproepen met getByCustomer()
         public function create(int $customerId){
             //contoleer of klant actief is
             if($this->id != null){
@@ -230,13 +230,92 @@
             return $this->id;
         }
 
+        public function cancel(){
+            $this->updateStatus(self::STAUS_GEANNULEERD);
+        }
+
+        public static function getByCustomer(int $customerId){
+            $conn = Db::getConnection();
+
+            $stmt = $conn->prepare('SELECT * FROM calls 
+                WHERE fk_customer_id = :customer_id
+                ORDER BY created_at DESC');
+            $stmt->bindValue(':customer_id', $customerId);
+            $stmt->execute();
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
 
         //pechverhelper:
-        //  ziet oproepen met getOpenCalls()
+        //  ziet oproepen met getOpenCalls() -> tonen met AJAX??
         //  ziet eigen oproeken met getByMechanic()
         //  past status aan met updateStatus()
         //  sluit oproep af met close()
         //  voegt notitie toe met addNote()
+        public static function getOpenCalls(){
+            $conn = Db::getConnection();
+
+            $stmt = $conn->prepare('SELECT * FROM calls 
+                WHERE fk_status_id = :open
+                ORDER BY fk_urgency_id DESC, created_at ASC');
+            $stmt->bindValue(':open', self::STATUS_OPEN);
+            $stmt->execute();
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+
+        public static function getByMechanic(int $mechanicId){
+            $conn = Db::getConnection();
+
+            $stmt = $conn->prepare('SELECT * FROM calls 
+                WHERE fk_mechanic_id = :mechanic_id
+                ORDER BY created_at DESC');
+            $stmt->bindValue(':mechanic_id', $mechanicId);
+            $stmt->execute();
+
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+
+        public function updateStatus(int $newStatusId){
+
+            if($this->id === null){
+                throw new Exception("Bewaar de oproep eerst voordat je de status wijzigt.");
+            }
+
+            if(!$this->canChangeto($newStatusId)){
+                throw new InvalidArgumentException("Deze statuswijziging is niet toegelaten.");
+            }
+
+            $conn = Db::getConnection();
+            $conn->beginTransaction();
+            try{
+                $stmt = $conn->prepare('UPDATE calls SET fk_status_id = :status WHERE id = :id');
+                $stmt->bindValue(':status', $newStatusId);
+                $stmt->bindValue(':id', $this->id);
+                $stmt->execute();
+
+                $this->logStatus($newStatusId);
+                $this->statusId = $newStatusId;
+
+                $conn->commit();
+            } catch(Throwable $e){
+                $conn->rollBack();
+                throw $e;
+            }
+
+        }
+
+        public function close(string $closingNote){
+
+            $conn = Db::getConnection();
+            $stmt = $conn->prepare('UPDATE calls SET closing_note = :closing_note WHERE id = :id');
+            $stmt->bindValue(':closing_note', $closingNote);
+            $stmt->bindValue(':id', $this->id);
+            $stmt->execute();
+
+            $this->setClosingNote($closingNote);
+            $this->updateStatus(self::STATUS_AFGESLOTEN);
+        }
 
 
         //hulpfuncties
@@ -254,5 +333,17 @@
                 ':changed_at' => date('Y-m-d H:i:s'),
             ]);
         }
+
+        public function canChangeto(int $newStatusId){
+            return in_array($newStatusId, self::STATUS_FLOW[$this->statusId] ?? []);
+        }
+
+        //nodig????
+
+        public function getAllowNextStatuses() {  }
+
+        public function getById(){}
+
+
 
     }
