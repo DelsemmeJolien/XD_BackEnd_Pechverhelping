@@ -16,7 +16,7 @@
             self::STAUS_GEANNULEERD => []
         ];
 
-        //variabelen
+        //VARIABLES
         private int $id;
         private int $membershipId;
         private int $categoryId;
@@ -29,7 +29,7 @@
         private string $closingNote;
         private string $createdAt;
 
-        //Getters
+        //GETTERS
         public function getId()
         {
             return $this->id;
@@ -85,7 +85,7 @@
             return $this->createdAt;
         }
 
-        //Setters
+        //SETTERS
         public function setId(int $id)
         {
             $this->id = $id;
@@ -159,7 +159,7 @@
             $this->createdAt = $createdAt;
         }
 
-        //Functions
+        //FUNCTIONS
 
         // klant:
         //   maakt oproep met create()
@@ -237,9 +237,9 @@
         public static function getByCustomer(int $customerId){
             $conn = Db::getConnection();
 
-            $stmt = $conn->prepare('SELECT * FROM calls 
-                WHERE fk_customer_id = :customer_id
-                ORDER BY created_at DESC');
+            $stmt = $conn->prepare(self::overviewSelect() . '
+                WHERE v.fk_customer_id = :customer_id
+                ORDER BY c.created_at DESC');
             $stmt->bindValue(':customer_id', $customerId);
             $stmt->execute();
 
@@ -255,9 +255,9 @@
         public static function getOpenCalls(){
             $conn = Db::getConnection();
 
-            $stmt = $conn->prepare('SELECT * FROM calls 
-                WHERE fk_status_id = :open
-                ORDER BY fk_urgency_id DESC, created_at ASC');
+            $stmt = $conn->prepare(self::overviewSelect() . ' 
+                WHERE c.fk_status_id = :open
+                ORDER BY c.fk_urgency_id DESC, c.created_at ASC');
             $stmt->bindValue(':open', self::STATUS_OPEN);
             $stmt->execute();
 
@@ -267,9 +267,11 @@
         public static function getByMechanic(int $mechanicId){
             $conn = Db::getConnection();
 
-            $stmt = $conn->prepare('SELECT * FROM calls 
-                WHERE fk_mechanic_id = :mechanic_id
-                ORDER BY created_at DESC');
+            $stmt = $conn->prepare(self::overviewSelect() . ' 
+                JOIN call_assignments ca ON c.id = ca.fk_call_id
+                WHERE c.fk_mechanic_id = :mechanic_id
+                AND ca.is_no_show = FALSE
+                ORDER BY c.created_at DESC');
             $stmt->bindValue(':mechanic_id', $mechanicId);
             $stmt->execute();
 
@@ -318,7 +320,7 @@
         }
 
 
-        //hulpfuncties
+        //HULPFUNCTIONS
 
         //logt statuswijziging in call_status_log
         private function logStatus(int $statusId){
@@ -338,12 +340,56 @@
             return in_array($newStatusId, self::STATUS_FLOW[$this->statusId] ?? []);
         }
 
-        //nodig????
+        //statusgeschiedenis van oproep ophalen
+        public function getStatusHistory(){
+            $conn = Db::getConnection();
+            $stmt = $conn->prepare(
+                'SELECT s.name AS status, l.changed_at
+                FROM call_status_log l
+                JOIN statuses s ON l.fk_status_id = s.id
+                WHERE l.fk_call_id = :call_id
+                ORDER BY l.changed_at ASC, l.id ASC'
+            );
+            $stmt->execute([':call_id' => $this->id]);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        }
 
+        //SELECT query voor gemeenschappelijk overzicht
+        private static function overviewSelect(){
+            return 'SELECT 
+                c.id, c.created_at, c.address, c.latidue, c.longitude, c.description,
+                c.fk_status_id, s.name AS status,
+                c.fk_urgency_id u.name AS urgency,
+                c.fk_category_id, cat.name AS category,
+                v.plate_number
+                FROM calls c
+                JOIN statuses s ON c.fk_status_id = s.id
+                JOIN urgencies u ON c.fk_urgency_id = u.id
+                JOIN categories cat ON c.fk_category_id = cat.id
+                JOIN memberships m ON c.fk_membership_id = m.id
+                JOIN vehicles v ON m.fk_vehicle_id = v.id';
+        }
+
+
+        //NODIG ????
+
+        //bestaande oproep opvragen
+        public function getById(int $id){
+            $conn = Db::getConnection();
+            $stmt = $conn->prepare('SELECT * FROM calls WHERE id = :id');
+            $stmt->execute([':id' => $id]);
+            return $stmt->fetch(PDO::FETCH_ASSOC);
+        }
+
+        //mogelijke statuswijzigingen ophalen (voor dropdown in UI)
         public function getAllowNextStatuses() {  }
 
-        public function getById(){}
+        //beschrijving verplicht voor deze categorie?
+        private function categoryRequiresDescription(){}
 
+        //mag deze klant een oproep maken?
+        private static function membershipBelongsToActiveCustomer(){}
 
-
+        //databank rij omzetten naar object
+        private static function fromRow(){}
     }
