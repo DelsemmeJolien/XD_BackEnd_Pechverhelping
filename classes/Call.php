@@ -1,4 +1,7 @@
 <?php
+
+    namespace App;
+
     class Call {
         //call statusen
         public const STATUS_OPEN            = 1;
@@ -114,12 +117,12 @@
         public function setLocation(float $latidue, float $longitude)
         {
             if(($latidue === null) !== ($longitude === null)){
-                throw new InvalidArgumentException("Ongeldige breedtegraad. De waarde moet tussen -90 en 90 liggen.");
+                throw new \InvalidArgumentException("Ongeldige breedtegraad. De waarde moet tussen -90 en 90 liggen.");
             }
 
             if( $latidue !== null && ($latidue < -90 || $latidue > 90) || 
                 $longitude !== null && ($longitude < -180 || $longitude > 180) ){
-                throw new InvalidArgumentException("Ongeldige gps-coördinaten.");
+                throw new \InvalidArgumentException("Ongeldige gps-coördinaten.");
             }
 
             $this->latidue = $latidue;
@@ -137,7 +140,7 @@
             $description = trim($description);
 
             if($description !== null && mb_strlen($description) > 500){
-                throw new InvalidArgumentException("Ongeldige omschrijving. De omschrijving mag maximaal 500 tekens bevatten.");
+                throw new \InvalidArgumentException("Ongeldige omschrijving. De omschrijving mag maximaal 500 tekens bevatten.");
             }
 
             $this->description = $description;
@@ -148,7 +151,7 @@
             $closingNote = trim($closingNote);
 
             if($closingNote !== null && mb_strlen($closingNote) > 500){
-                throw new InvalidArgumentException("Ongeldige afsluitnotitie. De afsluitnotitie mag maximaal 500 tekens bevatten.");
+                throw new \InvalidArgumentException("Ongeldige afsluitnotitie. De afsluitnotitie mag maximaal 500 tekens bevatten.");
             }
 
             $this->closingNote = $closingNote;
@@ -168,12 +171,12 @@
         public function create(int $customerId){
             //contoleer of klant actief is
             if($this->id != null){
-                throw new Exception("Deze oproep bestaat al.");
+                throw new \Exception("Deze oproep bestaat al.");
             }
 
             //controleer of er een locatie is meegegeven
             if($this->latidue === null || $this->longitude === null || $this->address === null){
-                throw new Exception("Deel je gps-locatie of vul een adres in.");
+                throw new \Exception("Deel je gps-locatie of vul een adres in.");
             }
 
             //controleer of er een omschrijving is meegegeven ?
@@ -222,7 +225,7 @@
 
                 $conn->commit();
 
-            } catch (Exception $e) {
+            } catch (\Throwable $e) {
                 $conn->rollback();
                 throw $e;
             }
@@ -243,7 +246,7 @@
             $stmt->bindValue(':customer_id', $customerId);
             $stmt->execute();
 
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         }
 
         //pechverhelper:
@@ -261,7 +264,7 @@
             $stmt->bindValue(':open', self::STATUS_OPEN);
             $stmt->execute();
 
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         }
 
         public static function getByMechanic(int $mechanicId){
@@ -275,17 +278,17 @@
             $stmt->bindValue(':mechanic_id', $mechanicId);
             $stmt->execute();
 
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         }
 
         public function updateStatus(int $newStatusId){
 
             if($this->id === null){
-                throw new Exception("Bewaar de oproep eerst voordat je de status wijzigt.");
+                throw new \Exception("Bewaar de oproep eerst voordat je de status wijzigt.");
             }
 
             if(!$this->canChangeto($newStatusId)){
-                throw new InvalidArgumentException("Deze statuswijziging is niet toegelaten.");
+                throw new \InvalidArgumentException("Deze statuswijziging is niet toegelaten.");
             }
 
             $conn = Db::getConnection();
@@ -300,7 +303,7 @@
                 $this->statusId = $newStatusId;
 
                 $conn->commit();
-            } catch(Throwable $e){
+            } catch(\Throwable $e){
                 $conn->rollBack();
                 throw $e;
             }
@@ -351,7 +354,7 @@
                 ORDER BY l.changed_at ASC, l.id ASC'
             );
             $stmt->execute([':call_id' => $this->id]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         }
 
         //SELECT query voor gemeenschappelijk overzicht
@@ -378,7 +381,7 @@
             $conn = Db::getConnection();
             $stmt = $conn->prepare('SELECT * FROM calls WHERE id = :id');
             $stmt->execute([':id' => $id]);
-            return $stmt->fetch(PDO::FETCH_ASSOC);
+            return $stmt->fetch(\PDO::FETCH_ASSOC);
         }
 
         //mogelijke statuswijzigingen ophalen (voor dropdown in UI)
