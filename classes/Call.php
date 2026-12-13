@@ -7,15 +7,15 @@
         public const STATUS_IN_BEHANDELING  = 2;
         public const STATUS_TER_PLAATSE     = 3;
         public const STATUS_AFGESLOTEN      = 4;
-        public const STAUS_GEANNULEERD      = 5;
+        public const STATUS_GEANNULEERD      = 5;
 
         //welke status komt na welke status
         private const STATUS_FLOW = [
-            self::STATUS_OPEN => [self::STATUS_IN_BEHANDELING, self::STAUS_GEANNULEERD],
-            self::STATUS_IN_BEHANDELING => [self::STATUS_TER_PLAATSE, self::STAUS_GEANNULEERD],
+            self::STATUS_OPEN => [self::STATUS_IN_BEHANDELING, self::STATUS_GEANNULEERD],
+            self::STATUS_IN_BEHANDELING => [self::STATUS_TER_PLAATSE, self::STATUS_GEANNULEERD],
             self::STATUS_TER_PLAATSE => [self::STATUS_AFGESLOTEN],
             self::STATUS_AFGESLOTEN => [],
-            self::STAUS_GEANNULEERD => []
+            self::STATUS_GEANNULEERD => []
         ];
 
         //VARIABLES
@@ -233,7 +233,7 @@
         }
 
         public function cancel(){
-            $this->updateStatus(self::STAUS_GEANNULEERD);
+            $this->updateStatus(self::STATUS_GEANNULEERD);
         }
 
         public static function getByCustomer(int $customerId){
