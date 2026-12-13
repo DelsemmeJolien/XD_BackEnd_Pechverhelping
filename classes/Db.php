@@ -1,4 +1,7 @@
 <?php
+
+    namespace App;
+
     class Db {
         private static $conn;
 
@@ -9,7 +12,7 @@
                 //singleton: maak de connectie maar één keer aan
                 $config = require(__DIR__ . "/../config.php");
 
-                self::$conn = new PDO(
+                self::$conn = new \PDO(
                     'mysql:host=' . $config['db_host'] .
                     ';port=' . $config['db_port'] .
                     ';dbname=' . $config['db_name'] .
