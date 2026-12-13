@@ -1,5 +1,4 @@
 <?php
-
     namespace App;
 
     class Db {
@@ -10,7 +9,7 @@
             if(self::$conn === null){
 
                 //singleton: maak de connectie maar één keer aan
-                $config = require(__DIR__ . "/../config.php");
+                $config = require(__DIR__ . "/../../config.php");
 
                 self::$conn = new \PDO(
                     'mysql:host=' . $config['db_host'] .
