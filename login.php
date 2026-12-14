@@ -1,3 +1,7 @@
+<?php
+    //bootstrap.php inladen
+    require_once(__DIR__ . "/bootstrap.php");
+?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
