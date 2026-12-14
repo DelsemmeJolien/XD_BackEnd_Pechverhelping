@@ -12,7 +12,7 @@
         // setters
         public function setEnterpriseNumber(string $enterpriseNumber){
             if (empty(trim($enterpriseNumber))) {
-                throw new InvalidArgumentException("Enterprise number cannot be empty.");
+                throw new \Exception("Ondernemingsnummer mag niet leeg zijn.");
             }
             $this->enterpriseNumber = trim($enterpriseNumber);
         }
@@ -25,15 +25,15 @@
         // oproep aannemen
         public function acceptCall($call, int $minutes) {
             if ($minutes <= 0) {
-                throw new Exception("Arrival time must be greater than zero.");
+                throw new \Exception("De aankomsttijd moet groter zijn dan nul.");
             }
 
-            throw new Exception("Not implemented yet.");
+            throw new \Exception("Nog niet geïmplementeerd.");
         }
 
         // aantal 'no-shows' ophalen
         public function getNoShowCount(): int {
-            throw new Exception("Not implemented yet.");
+            throw new \Exception("Nog niet geïmplementeerd.");
         }
 
     }
