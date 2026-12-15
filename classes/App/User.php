@@ -61,8 +61,9 @@
             return $this->isActive;
         }
 
-
-
+        public function getPasswordHash() {
+            return $this->passwordHash;
+        }
 
         // Setters
         public function setId(int $id) {

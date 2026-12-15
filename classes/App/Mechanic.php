@@ -3,10 +3,15 @@
 
     class Mechanic extends User {
         private string $enterpriseNumber;
+        private int $addressId;
 
         // getters
         public function getEnterpriseNumber(): string {
             return $this->enterpriseNumber;
+        }
+
+        public function getAddressId(): int {
+            return $this->addressId;
         }
 
         // setters
@@ -15,6 +20,13 @@
                 throw new \Exception("Ondernemingsnummer mag niet leeg zijn.");
             }
             $this->enterpriseNumber = trim($enterpriseNumber);
+        }
+
+        public function setAddressId(int $addressId){
+            if ($addressId <= 0) {
+                throw new \Exception("Ongeldig adres ID.");
+            }
+            $this->addressId = $addressId;
         }
 
         // openstaande oproepen ophalen
