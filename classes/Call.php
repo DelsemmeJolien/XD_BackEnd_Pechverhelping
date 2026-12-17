@@ -376,7 +376,7 @@
         //NODIG ????
 
         //bestaande oproep opvragen
-        public function getById(int $id){
+        public static function getById(int $id){
             $conn = Db::getConnection();
             $stmt = $conn->prepare('SELECT * FROM calls WHERE id = :id');
             $stmt->execute([':id' => $id]);
