@@ -48,35 +48,35 @@ use DateTimeImmutable;
             return $this->isNoShow;
         }
         
-        public function setId($id)
+        public function setId(int$id)
         {
             $this->id = $id;
 
             return $this;
         }
 
-        public function setCallId($callId)
+        public function setCallId(int $callId)
         {
             $this->callId = $callId;
 
             return $this;
         }
 
-        public function setMechanicId($mechanicId)
+        public function setMechanicId(int $mechanicId)
         {
             $this->mechanicId = $mechanicId;
 
             return $this;
         }
 
-        public function setAssignedAt($assignedAt)
+        public function setAssignedAt(string $assignedAt)
         {
             $this->assignedAt = $assignedAt;
 
             return $this;
         }
 
-        public function setEstArrivalMinutes($estArrivalMinutes)
+        public function setEstArrivalMinutes(?int $estArrivalMinutes)
         {
             if($estArrivalMinutes !== null && ($estArrivalMinutes < 1 || $estArrivalMinutes > 480)) {
                 throw new \InvalidArgumentException("De geschatte aankomsttijd moet tussen 1 en 480 minuten liggen.");
@@ -87,14 +87,14 @@ use DateTimeImmutable;
             return $this;
         }
 
-        public function setCompletedAt($completedAt)
+        public function setCompletedAt(?string $completedAt)
         {
             $this->completedAt = $completedAt;
 
             return $this;
         }
 
-        public function setIsNoShow($isNoShow)
+        public function setIsNoShow(bool $isNoShow)
         {
             $this->isNoShow = $isNoShow;
 
