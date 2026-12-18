@@ -1,4 +1,6 @@
 <?php
+    namespace App;
+
     abstract class User {
         protected int $id;
         protected string $firstname;
@@ -8,9 +10,7 @@
         protected string $phone;
         protected bool $isActive;
 
-
-
-
+        
         public static function login(string $email, string $password){
             
         }
@@ -22,9 +22,6 @@
         public static function findByEmail(string $email) {
 
         }
-
-
-
 
 
         // password hashing and verification
@@ -64,8 +61,9 @@
             return $this->isActive;
         }
 
-
-
+        public function getPasswordHash() {
+            return $this->passwordHash;
+        }
 
         // Setters
         public function setId(int $id) {
@@ -74,19 +72,22 @@
 
         public function setFirstname(string $firstname) {
             if (empty(trim($firstname))) {
-                throw new Exception("Firstname cannot be empty.");
+                throw new \Exception("Firstname cannot be empty.");
             }
             $this->firstname = trim($firstname);
         }
 
         public function setLastname(string $lastname) {
             if (empty(trim($lastname))) {
-                throw new Exception("Lastname cannot be empty.");
+                throw new \Exception("Lastname cannot be empty.");
             }
             $this->lastname = trim($lastname); 
         }
 
         public function setEmail(string $email) {
+            if (empty(trim($email))) {
+                throw new \Exception("Email cannot be empty.");
+            }
             $this->email = $email;
         }
 
