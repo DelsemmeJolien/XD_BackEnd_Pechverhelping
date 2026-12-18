@@ -6,7 +6,6 @@
         private string $name;
         private bool $descriptionRequired = false;
 
-        
         //GETTERS & SETTERS
         public function getId()
         {
@@ -18,12 +17,12 @@
             return $this->name;
         }
 
-        public function getDescriptionRequired()
+        public function getRequiresDescription():bool
         {
             return $this->descriptionRequired;
         }
 
-        public function setName($name)
+        public function setName(string $name)
         {
             $name = trim($name);
 
@@ -38,7 +37,7 @@
             return $this;
         }
 
-        public function setDescriptionRequired($descriptionRequired)
+        public function setRequiresDescription(bool $descriptionRequired)
         {
             $this->descriptionRequired = $descriptionRequired;
 
@@ -77,7 +76,7 @@
             $category = new Category();
             $category->id = $row['id'];
             $category->name = $row['name'];
-            $category->descriptionRequired = (bool)$row['description_required'];
+            $category->setRequiresDescription((bool)$row['description_required']);
             return $category;
         }
 
