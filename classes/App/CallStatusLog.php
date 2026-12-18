@@ -8,7 +8,7 @@
         private int $id;
         private int $callId;
         private int $statusId;
-        private string $changed_at;
+        private string $changedAt;
         private string $statusName;
 
         //GETTERS & SETTERS
@@ -29,7 +29,7 @@
 
         public function getChangedAt(): string
         {
-            return $this->changed_at;
+            return $this->changedAt;
         }
 
         public function getStatusName(): string
@@ -42,7 +42,7 @@
             $this->id = $id;
         }
 
-        public function setcallId(int $callId): void
+        public function setCallId(int $callId): void
         {
             if($callId < 1) {
                 throw new \InvalidArgumentException("Ongeldige oproep.");
@@ -58,9 +58,9 @@
             $this->statusId = $statusId;
         }
 
-        public function setChangedAt(string $changed_at): void
+        public function setChangedAt(string $changedAt): void
         {
-            $this->changed_at = $changed_at;
+            $this->changedAt = $changedAt;
         }
 
         public function setStatusName(string $statusName): void
@@ -79,9 +79,9 @@
 
             $conn = Db::getConnection();
             $stmt = $conn->prepare(
-                "INSERT INTO call_status_log (
-                call_id, 
-                status_id, 
+                "INSERT INTO call_status_logs (
+                fk_call_id, 
+                fk_status_id, 
                 changed_at) 
                 VALUES (:call, :status, NOW())"
             );
@@ -95,11 +95,11 @@
         {
             $conn = Db::getConnection();
             $stmt = $conn->prepare(
-                "SELECT csl.id, csl.fk_call_id, csl.fk_status_id, csl.changed_at, cs.name AS status_name
-                FROM call_status_log AS csl
+                "SELECT csl.id, csl.fk_call_id, csl.fk_status_id, csl.changedAt, cs.name AS status_name
+                FROM call_status_logs AS csl
                 JOIN call_status AS cs ON csl.fk_status_id = cs.id
                 WHERE csl.fk_call_id = :callId
-                ORDER BY csl.changed_at ASC, csl.id ASC"
+                ORDER BY csl.changedAt ASC, csl.id ASC"
             );
             $stmt->bindValue(':callId', $callId);
             $stmt->execute();
@@ -118,7 +118,7 @@
             $log->id = (int)$row['id'];
             $log->callId = (int)$row['fk_call_id'];
             $log->statusId = (int)$row['fk_status_id'];
-            $log->changed_at = $row['changed_at'];
+            $log->changedAt = $row['changed_at'];
             $log->statusName = $row['status_name'] ?? null;
             return $log;
         }
