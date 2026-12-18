@@ -122,7 +122,7 @@ use DateTimeImmutable;
                     fk_call_id, 
                     fk_mechanic_id, 
                     assigned_at,
-                    est_arrival_minutes,
+                    estimated_arrival_minutes,
                     is_no_show) 
                 VALUES 
                     (:call, :mechanic, NOW(), :minutes, false)");
@@ -184,7 +184,7 @@ use DateTimeImmutable;
             $stmt->execute();
 
             $this->setIsNoShow(true);
-            $call->changeStatus(Call::STATUS_OPEN);
+            $call->updateStatus(Call::STATUS_OPEN);
         }
 
         //verwachte aankomtstijd
@@ -237,7 +237,7 @@ use DateTimeImmutable;
             $callAssignment->setCallId($row['fk_call_id']);
             $callAssignment->setMechanicId($row['fk_mechanic_id']);
             $callAssignment->setAssignedAt($row['assigned_at']);
-            $callAssignment->setEstArrivalMinutes($row['est_arrival_minutes']);
+            $callAssignment->setEstArrivalMinutes($row['estimated_arrival_minutes']);
             $callAssignment->setCompletedAt($row['completed_at']);
             $callAssignment->setIsNoShow((bool)$row['is_no_show']);
 
