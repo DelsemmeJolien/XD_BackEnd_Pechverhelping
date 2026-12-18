@@ -68,4 +68,59 @@
             $this->statusName = $statusName;
         }
 
+        //FUNCTIONS
+        //schrijft statuswijziging van een call naar de database
+        //word opgeroepen vanuit de Call class wanneer de status van een call wordt gewijzigd
+        public static function create(int $callId, int $statusId): void
+        {
+            $log = new CallStatusLog();
+            $log->setCallId($callId);
+            $log->setStatusId($statusId);
+
+            $conn = Db::getConnection();
+            $stmt = $conn->prepare(
+                "INSERT INTO call_status_log (
+                call_id, 
+                status_id, 
+                changed_at) 
+                VALUES (:call, :status, NOW())"
+            );
+            $stmt->bindValue(':call', $log->getCallId());
+            $stmt->bindValue(':status', $log->getStatusId());
+            $stmt->execute();
+        }
+
+        //volledige geschiedenis van een oproep oproepen, oudste eerst
+        public static function getCallHistory(int $callId): array
+        {
+            $conn = Db::getConnection();
+            $stmt = $conn->prepare(
+                "SELECT csl.id, csl.fk_call_id, csl.fk_status_id, csl.changed_at, cs.name AS status_name
+                FROM call_status_log AS csl
+                JOIN call_status AS cs ON csl.fk_status_id = cs.id
+                WHERE csl.fk_call_id = :callId
+                ORDER BY csl.changed_at ASC, csl.id ASC"
+            );
+            $stmt->bindValue(':callId', $callId);
+            $stmt->execute();
+
+            $logs = [];
+            while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+                $logs[] = self::fromRow($row);
+            }
+            return $logs;
+        }
+
+        //maak object van database rij
+        private static function fromRow(array $row): CallStatusLog
+        {
+            $log = new CallStatusLog();
+            $log->id = (int)$row['id'];
+            $log->callId = (int)$row['fk_call_id'];
+            $log->statusId = (int)$row['fk_status_id'];
+            $log->changed_at = $row['changed_at'];
+            $log->statusName = $row['status_name'] ?? null;
+            return $log;
+        }
+
     }
