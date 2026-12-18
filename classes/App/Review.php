@@ -36,6 +36,13 @@
             $this->callId = $callId;
         }
 
+        public function setScore(int $score){
+            if($score < 1 || $score > 5){
+                throw new \InvalidArgumentException("De score moet tussen 1 en 5 liggen.");
+            }
+            $this->score = $score;
+        }
+
         public function setComment(?string $comment){
             $comment = trim($comment ?? '') ?: null;
 
@@ -99,7 +106,7 @@
             $conn = Db::getConnection();
             $stmt = $conn->prepare(
                 "SELECT COUNT(*) FROM calls c
-                JOIN memberschips m ON c.fk_memberschip_id = m.id
+                JOIN memberships m ON c.fk_memberschip_id = m.id
                 JOIN vehicles v ON m.fk_vehicle_id = v.id
                 WHERE c.id = :call_id 
                 AND v.fk_customer_id = :customer_id");
@@ -107,7 +114,7 @@
             $stmt->bindValue(':customer_id', $customerId);
             $stmt->execute();
 
-            return (bool)$stmt->fetchColumn() > 0;
+            return (int)$stmt->fetchColumn() > 0;
         }
 
         private static function fromRow(array $row): Review{
