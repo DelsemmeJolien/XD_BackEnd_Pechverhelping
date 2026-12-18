@@ -16,3 +16,7 @@ Thumbs.db
 # Logs en tijdelijke bestanden
 *.log
 /tmp/
+
+# Geuploade foto's (enkel lege map bewaren)
+/uploads/calls/*
+!/uploads/calls/.gitkeep
