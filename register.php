@@ -94,12 +94,12 @@
 
       <div class="checkbox">
         <input type="checkbox" id="terms" name="terms" required>
-        <label for="terms">Ik ga akkoord met de voorwaarden en het privacybeleid.</label>
+        <label for="terms">Ik ga akkoord met de <a href="terms.php">voorwaarden</a> en het <a href="privacy.php">privacybeleid</a>.</label>
       </div>
 
       <input type="submit" value="Aanvraag versturen" class="btn">
 
-      <p class="switch">Al een account? <a href="login.html">Inloggen</a></p>
+      <p class="switch">Al een account? <a href="login.php">Inloggen</a></p>
 
       <p class="note">Je ontvangt een bevestigingsmail zodra je account actief is.</p>
     </form>
