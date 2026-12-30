@@ -47,11 +47,11 @@
 
       <input type="submit" value="Inloggen" class="btn">
 
-      <a href="#" class="forgot">Wachtwoord vergeten?</a>
+      <a href="forgot-password.php" class="forgot">Wachtwoord vergeten?</a>
 
       <hr>
 
-      <p class="signup">Nog geen account? <a href="#">Account aanmaken</a></p>
+      <p class="signup">Nog geen account? <a href="register.php">Account aanmaken</a></p>
     </form>
   </main>
 
